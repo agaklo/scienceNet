@@ -73,8 +73,9 @@ scienceNet/
 | description | text | opis |
 | date_created | datetime | data wykonania zdjęcia |
 | center | str | centrum NASA (np. JPL) |
-| keywords | str/JSON | słowa kluczowe |
-| thumb_url | str | adres miniatury |
+| keywords | JSON (lista) | słowa kluczowe |
+| thumb_url | str | adres miniatury (`~thumb.jpg`) |
+| image_url | str | adres większej wersji (`~medium.jpg`) |
 | source | enum: `nasa` / `user` | skąd pochodzi rekord |
 | created_at / updated_at | datetime | znaczniki czasu |
 
@@ -82,7 +83,7 @@ scienceNet/
 | Pole | Typ | Opis |
 |------|-----|------|
 | id | int, PK | |
-| query | str, unikalny | fraza znormalizowana (małe litery, bez spacji na końcach) |
+| query | str, unikalny | fraza znormalizowana (małe litery, bez spacji na końcach, pojedyncze spacje) |
 | fetched_at | datetime | kiedy pobrano z NASA |
 
 **search_query_images** – powiązanie fraza ↔ zdjęcia (wiele-do-wielu).
@@ -90,14 +91,19 @@ scienceNet/
 ### 3.4 Logika wyszukiwania („najpierw baza”)
 1. Użytkownik wpisuje frazę → frontend wywołuje `GET /api/search/stream?q=supernova`.
 2. Backend normalizuje frazę i sprawdza w tabeli `search_queries`.
-3. **Jest w bazie** → zdjęcia czytane z bazy.
-4. **Nie ma w bazie** → zapytanie do API NASA (async, `httpx`), zapis zdjęć i frazy do bazy.
+3. **Jest w bazie i ma zdjęcia** → zdjęcia czytane z bazy (NASA nie jest odpytywana).
+4. **Nie ma w bazie (albo fraza nie ma już żadnych zdjęć)** → zapytanie do API NASA (async, `httpx`), zapis zdjęć i frazy do bazy.
+   - pobieramy pierwszą stronę wyników NASA (do 100 zdjęć),
+   - zdjęcie o tym samym `nasa_id` zapisujemy tylko raz, nawet jeśli pasuje do wielu fraz,
+   - zdjęcie, które już jest w bazie, nie jest nadpisywane (zostają zmiany wprowadzone przez użytkownika),
+   - gdy NASA nie odpowiada, backend zwraca błąd 502.
 5. Backend wysyła wyniki strumieniowo – jedno zdjęcie = jedna linia JSON (NDJSON).
 6. Frontend czyta strumień i dorysowuje kafelek z każdym kolejnym zdjęciem; sam obrazek ładuje się leniwie (dopiero gdy kafelek jest widoczny).
 
 ### 3.5 API (backend)
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
+| GET | `/api/search?q=` | wyszukiwanie, cała odpowiedź naraz (JSON) – pole `source` mówi, czy wyniki są z bazy, czy z NASA |
 | GET | `/api/search/stream?q=` | wyszukiwanie, odpowiedź strumieniowa NDJSON |
 | GET | `/api/images?skip=&limit=` | lista zdjęć (paginacja) |
 | GET | `/api/images/{id}` | szczegóły zdjęcia |
