@@ -13,4 +13,31 @@ Portal do wyszukiwania i przeglądania zdjęć z NASA Image and Video Library.
 - [Instrukcja: Google Docs, Asana, Draw.io, GitHub](docs/00-instrukcja-narzedzia.md)
 
 ## Uruchomienie
-Instrukcja pojawi się po utworzeniu szkieletu backendu i frontendu (Epik 1).
+
+Potrzebne: Python 3.12+ i Node.js 20+ (bez bazy danych – SQLite tworzy się sam jako plik `backend/sciencenet.db`).
+
+### Backend (FastAPI) – terminal 1
+```powershell
+cd backend
+python -m venv .venv                      # tylko za pierwszym razem
+.venv\Scripts\python -m pip install -r requirements.txt   # tylko za pierwszym razem
+copy .env.example .env                    # tylko za pierwszym razem
+.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+```
+- http://localhost:8000/api/health – test działania
+- http://localhost:8000/docs – dokumentacja API
+
+### Frontend (Next.js) – terminal 2
+```powershell
+cd frontend
+npm install                               # tylko za pierwszym razem
+copy .env.example .env.local              # tylko za pierwszym razem
+npm run dev
+```
+- http://localhost:3000 – aplikacja
+
+### Testy backendu
+```powershell
+cd backend
+.venv\Scripts\python -m pytest
+```
