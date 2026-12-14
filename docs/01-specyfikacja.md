@@ -64,7 +64,10 @@ scienceNet/
 - Dostęp przez SQLAlchemy – w razie potrzeby można później zmienić bazę, zmieniając tylko `DATABASE_URL` w `.env`.
 
 ### 3.3 Model danych
-**images** – zdjęcie
+
+![Diagram przepływu danych](przeplyw-danych.png)
+
+**images**
 | Pole | Typ | Opis |
 |------|-----|------|
 | id | int, PK | identyfikator w naszej bazie |
@@ -169,8 +172,8 @@ Kolumny tablicy: **Do zrobienia → W trakcie → Do sprawdzenia → Zrobione**.
 - 5.3 Prezentacja / demo
 
 ## 5. Kolejność realizacji
-1. Organizacja (Epik 0).
-2. Szkielet backendu i frontendu (Epik 1) – bez niego nie ma gdzie podpiąć API NASA.
-3. Baza danych i API NASA (Epik 2).
+1. Organizacja.
+2. Najpierw szkielet backendu i frontendu (Epik 1), bo bez niego nie ma gdzie podpiąć API NASA.
+3. Baza i NASA (Epik 2).
 4. CRUD, strumieniowanie, lazy loading, SPA (Epiki 3 i 4).
 5. Domknięcie (Epik 5).
