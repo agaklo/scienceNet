@@ -41,7 +41,7 @@
 3. Menu **Plik → Otwórz z → Urządzenie** (**File → Open from → Device**) i wskaż `docs/przeplyw-danych.drawio`.
 4. Sprawdź diagram, ewentualnie popraw układ.
 5. **Plik → Zapisz jako** → Google Drive (kopia online), oraz **Plik → Eksportuj jako → PNG** → zapisz w `docs/` jako `przeplyw-danych.png` (przyda się do Google Docs).
-6. W Google Docs: **Wstaw → Obraz → Prześlij z komputera** → wybierz `przeplyw-danych.png` i wstaw pod rozdziałem „3.3 Logika wyszukiwania”.
+6. W Google Docs: **Wstaw → Obraz → Prześlij z komputera** → wybierz `przeplyw-danych.png` i wstaw pod rozdziałem „3.4 Logika wyszukiwania”.
 
 ## D. Git / GitHub
 Repozytorium lokalne jest już podłączone do `https://github.com/agaklo/scienceNet.git` i ma pierwszy commit.

@@ -32,7 +32,7 @@ Portal typu ScienceNet do wyszukiwania i przeglądania zdjęć naukowych z darmo
 [Przeglądarka: Next.js SPA]
         │  HTTP (JSON / strumień NDJSON)
         ▼
-[Backend: FastAPI] ──── SQLAlchemy ────► [Baza: SQLite (dev) / PostgreSQL (opcjonalnie)]
+[Backend: FastAPI] ──── SQLAlchemy ────► [Baza: SQLite – plik backend/sciencenet.db]
         │  httpx (async)
         ▼
 [NASA Image API: images-api.nasa.gov]
@@ -57,7 +57,13 @@ scienceNet/
 └── docs/             # specyfikacja, diagramy, zadania
 ```
 
-### 3.2 Model danych
+### 3.2 Baza danych
+- **SQLite** – darmowa, wbudowana w Pythona, bez instalacji i bez kont w chmurze. Cała baza to jeden plik `backend/sciencenet.db`, tworzony automatycznie przy pierwszym uruchomieniu backendu.
+- Plik bazy nie trafia do gita (`*.db` w `.gitignore`) – każdy, kto uruchomi projekt, dostaje własną, czystą bazę.
+- Podgląd tabel w VS Code: darmowe rozszerzenie **SQLite Viewer** (kliknięcie w plik `.db` otwiera tabele).
+- Dostęp przez SQLAlchemy – w razie potrzeby można później zmienić bazę, zmieniając tylko `DATABASE_URL` w `.env`.
+
+### 3.3 Model danych
 **images** – zdjęcie
 | Pole | Typ | Opis |
 |------|-----|------|
@@ -81,7 +87,7 @@ scienceNet/
 
 **search_query_images** – powiązanie fraza ↔ zdjęcia (wiele-do-wielu).
 
-### 3.3 Logika wyszukiwania („najpierw baza”)
+### 3.4 Logika wyszukiwania („najpierw baza”)
 1. Użytkownik wpisuje frazę → frontend wywołuje `GET /api/search/stream?q=supernova`.
 2. Backend normalizuje frazę i sprawdza w tabeli `search_queries`.
 3. **Jest w bazie** → zdjęcia czytane z bazy.
@@ -89,7 +95,7 @@ scienceNet/
 5. Backend wysyła wyniki strumieniowo – jedno zdjęcie = jedna linia JSON (NDJSON).
 6. Frontend czyta strumień i dorysowuje kafelek z każdym kolejnym zdjęciem; sam obrazek ładuje się leniwie (dopiero gdy kafelek jest widoczny).
 
-### 3.4 API (backend)
+### 3.5 API (backend)
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
 | GET | `/api/search/stream?q=` | wyszukiwanie, odpowiedź strumieniowa NDJSON |
@@ -102,7 +108,7 @@ scienceNet/
 
 Dokumentacja API generuje się automatycznie: `http://localhost:8000/docs`.
 
-### 3.5 Frontend (widoki SPA)
+### 3.6 Frontend (widoki SPA)
 - **Strona główna / wyszukiwarka** – pole wyszukiwania + siatka kafelków wypełniana strumieniowo.
 - **Szczegóły zdjęcia** – podgląd, opis, przyciski Edytuj / Usuń.
 - **Formularz** – dodawanie i edycja zdjęcia.
