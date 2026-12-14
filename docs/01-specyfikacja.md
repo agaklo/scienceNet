@@ -7,6 +7,7 @@ Portal typu ScienceNet do wyszukiwania i przeglądania zdjęć naukowych z darmo
 ## 2. Wymagania
 
 ### 2.1 Funkcjonalne
+
 | ID | Wymaganie |
 |----|-----------|
 | F1 | Wyszukiwanie zdjęć po frazie (np. „Supernova”). |
@@ -17,6 +18,7 @@ Portal typu ScienceNet do wyszukiwania i przeglądania zdjęć naukowych z darmo
 | F6 | Zdjęcia ładują się strumieniowo, pojedynczo, asynchronicznie (każde pojawia się na ekranie, gdy tylko dotrze). |
 
 ### 2.2 Niefunkcjonalne
+
 | ID | Wymaganie |
 |----|-----------|
 | N1 | Backend: Python + FastAPI. |
@@ -68,6 +70,7 @@ scienceNet/
 ![Diagram przepływu danych](przeplyw-danych.png)
 
 **images**
+
 | Pole | Typ | Opis |
 |------|-----|------|
 | id | int, PK | identyfikator w naszej bazie |
@@ -83,6 +86,7 @@ scienceNet/
 | created_at / updated_at | datetime | znaczniki czasu |
 
 **search_queries** – zapamiętane frazy (cache)
+
 | Pole | Typ | Opis |
 |------|-----|------|
 | id | int, PK | |
@@ -104,6 +108,7 @@ scienceNet/
 6. Frontend czyta strumień i dorysowuje kafelek z każdym kolejnym zdjęciem; sam obrazek ładuje się leniwie (dopiero gdy kafelek jest widoczny).
 
 ### 3.5 API (backend)
+
 | Metoda | Ścieżka | Opis |
 |--------|---------|------|
 | GET | `/api/search?q=` | wyszukiwanie, cała odpowiedź naraz (JSON) – pole `source` mówi, czy wyniki są z bazy, czy z NASA |
