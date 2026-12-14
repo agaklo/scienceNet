@@ -1,0 +1,31 @@
+﻿Name,Section/Column,Description,Tags
+0.1 Specyfikacja w Google Docs,Epik 0 – Organizacja,Wkleić docs/01-specyfikacja.md do Google Docs (Wklej z Markdown).,organizacja
+0.2 Tablica zadań w Asanie,Epik 0 – Organizacja,"Import tego pliku CSV, kolumny Do zrobienia / W trakcie / Do sprawdzenia / Zrobione.",organizacja
+0.3 Diagram przepływu danych w Draw.io,Epik 0 – Organizacja,"Otworzyć docs/przeplyw-danych.drawio w app.diagrams.net, zapisać kopię na Google Drive.",organizacja
+0.4 Repozytorium Git + GitHub,Epik 0 – Organizacja,"README, .gitignore, pierwszy commit i push na GitHub.","organizacja,git"
+1.1 Backend: venv + FastAPI + Uvicorn,Epik 1 – Szkielet projektu,"Wirtualne środowisko Pythona, requirements.txt.",backend
+"1.2 Backend: struktura, main.py, /api/health, CORS",Epik 1 – Szkielet projektu,"Działający serwer na localhost:8000, dokumentacja /docs.",backend
+1.3 Backend: konfiguracja .env,Epik 1 – Szkielet projektu,"Adres bazy, adres API NASA, dozwolone originy CORS.",backend
+1.4 Frontend: projekt Next.js,Epik 1 – Szkielet projektu,"create-next-app, TypeScript, App Router.",frontend
+1.5 Frontend: połączenie z backendem,Epik 1 – Szkielet projektu,"Zmienna NEXT_PUBLIC_API_URL, test wywołania /api/health.",frontend
+2.1 Połączenie z bazą,Epik 2 – Baza danych i NASA,SQLAlchemy + SQLite.,"backend,baza"
+2.2 Modele bazy,Epik 2 – Baza danych i NASA,"images, search_queries, search_query_images.","backend,baza"
+2.3 Klient API NASA,Epik 2 – Baza danych i NASA,"Async httpx, timeout, obsługa błędów. https://images-api.nasa.gov/search?q=...&media_type=image","backend,nasa"
+2.4 Mapowanie NASA → Image,Epik 2 – Baza danych i NASA,collection.items[].data[0] + links[0].href (miniatura).,"backend,nasa"
+"2.5 Serwis: najpierw baza, potem NASA",Epik 2 – Baza danych i NASA,Fraza w search_queries → z bazy; brak → NASA + zapis.,backend
+2.6 Testy serwisu wyszukiwania,Epik 2 – Baza danych i NASA,"pytest, podmienione API NASA.","backend,testy"
+3.1 Schematy Pydantic,Epik 3 – CRUD,"ImageCreate, ImageUpdate, ImageRead.",backend
+3.2 Endpointy CRUD /api/images,Epik 3 – CRUD,"GET lista, GET szczegóły, POST, PUT, DELETE.",backend
+3.3 Testy CRUD,Epik 3 – CRUD,pytest + TestClient.,"backend,testy"
+3.4 Frontend: lista i szczegóły,Epik 3 – CRUD,Widok kolekcji i szczegółów zdjęcia.,frontend
+3.5 Frontend: formularz dodawania/edycji,Epik 3 – CRUD,"Walidacja pól, obsługa błędów.",frontend
+3.6 Frontend: usuwanie,Epik 3 – CRUD,Potwierdzenie przed usunięciem.,frontend
+4.1 Backend: /api/search/stream,"Epik 4 – Strumieniowanie, lazy loading, SPA","StreamingResponse, NDJSON – jedno zdjęcie na linię.","backend,stream"
+4.2 Frontend: odczyt strumienia,"Epik 4 – Strumieniowanie, lazy loading, SPA","fetch + ReadableStream, kafelki dorysowywane pojedynczo.","frontend,stream"
+4.3 Frontend: lazy loading obrazków,"Epik 4 – Strumieniowanie, lazy loading, SPA",loading=lazy / next/image.,"frontend,lazy"
+4.4 Frontend: nieskończone przewijanie,"Epik 4 – Strumieniowanie, lazy loading, SPA",IntersectionObserver doładowuje kolejne strony.,"frontend,lazy"
+4.5 Frontend: next/dynamic,"Epik 4 – Strumieniowanie, lazy loading, SPA",Leniwe ładowanie formularza i podglądu.,"frontend,lazy"
+4.6 SPA: nawigacja bez przeładowań,"Epik 4 – Strumieniowanie, lazy loading, SPA","next/link, stany ładowania i błędów.","frontend,spa"
+5.1 README: jak uruchomić,Epik 5 – Domknięcie,Instrukcja uruchomienia backendu i frontendu.,dokumentacja
+5.2 Przegląd kodu i poprawki,Epik 5 – Domknięcie,,jakość
+5.3 Demo,Epik 5 – Domknięcie,"Pokaz działania: wyszukiwanie, cache, CRUD, strumień.",dokumentacja
