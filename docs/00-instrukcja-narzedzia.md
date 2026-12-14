@@ -1,4 +1,4 @@
-# Instrukcja krok po kroku – narzędzia (akapit 1)
+# Instrukcja krok po kroku – narzędzia
 
 ## A. Google Docs – specyfikacja
 1. Otwórz https://docs.google.com i zaloguj się kontem Google.

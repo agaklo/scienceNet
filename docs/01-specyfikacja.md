@@ -126,20 +126,20 @@ Lazy loading: `loading="lazy"` / `next/image` dla obrazków, `IntersectionObserv
 
 Kolumny tablicy: **Do zrobienia → W trakcie → Do sprawdzenia → Zrobione**.
 
-### Epik 0 – Organizacja (akapit 1 zadania)
+### Epik 0 – Organizacja
 - 0.1 Specyfikacja w Google Docs
 - 0.2 Tablica zadań w Asanie (import z CSV)
 - 0.3 Diagram przepływu danych w Draw.io
 - 0.4 Repozytorium Git + GitHub, README, .gitignore
 
-### Epik 1 – Szkielet projektu (akapit 3)
+### Epik 1 – Szkielet projektu
 - 1.1 Backend: wirtualne środowisko Pythona, instalacja FastAPI, Uvicorn
 - 1.2 Backend: struktura katalogów, `main.py`, endpoint `/api/health`, CORS
 - 1.3 Backend: konfiguracja przez `.env`
 - 1.4 Frontend: utworzenie projektu Next.js (TypeScript, App Router)
 - 1.5 Frontend: połączenie z backendem (zmienna `NEXT_PUBLIC_API_URL`)
 
-### Epik 2 – Baza danych i NASA (akapit 2)
+### Epik 2 – Baza danych i NASA
 - 2.1 Połączenie z bazą (SQLAlchemy + SQLite)
 - 2.2 Modele: `images`, `search_queries`, tabela powiązań
 - 2.3 Klient API NASA (async `httpx`, timeout, obsługa błędów)
@@ -147,7 +147,7 @@ Kolumny tablicy: **Do zrobienia → W trakcie → Do sprawdzenia → Zrobione**.
 - 2.5 Serwis wyszukiwania „najpierw baza, potem NASA”
 - 2.6 Testy serwisu (z podmienionym API NASA)
 
-### Epik 3 – CRUD (akapit 4)
+### Epik 3 – CRUD
 - 3.1 Schematy Pydantic (create / update / odpowiedź)
 - 3.2 Endpointy CRUD `/api/images`
 - 3.3 Testy endpointów CRUD
@@ -155,7 +155,7 @@ Kolumny tablicy: **Do zrobienia → W trakcie → Do sprawdzenia → Zrobione**.
 - 3.5 Frontend: formularz dodawania / edycji
 - 3.6 Frontend: usuwanie z potwierdzeniem
 
-### Epik 4 – Strumieniowanie, lazy loading, SPA (akapit 4)
+### Epik 4 – Strumieniowanie, lazy loading, SPA
 - 4.1 Backend: endpoint `/api/search/stream` (StreamingResponse, NDJSON)
 - 4.2 Frontend: odczyt strumienia (`fetch` + `ReadableStream`) i dorysowywanie kafelków pojedynczo
 - 4.3 Frontend: lazy loading obrazków
@@ -169,8 +169,8 @@ Kolumny tablicy: **Do zrobienia → W trakcie → Do sprawdzenia → Zrobione**.
 - 5.3 Prezentacja / demo
 
 ## 5. Kolejność realizacji
-1. Akapit 1 – organizacja (Epik 0).
-2. Akapit 3 przed akapitem 2 – najpierw szkielet backendu i frontendu (Epik 1), bo bez niego nie ma gdzie podpiąć API NASA.
-3. Akapit 2 – baza i NASA (Epik 2).
-4. Akapit 4 – CRUD, strumieniowanie, lazy loading, SPA (Epiki 3 i 4).
+1. Organizacja (Epik 0).
+2. Szkielet backendu i frontendu (Epik 1) – bez niego nie ma gdzie podpiąć API NASA.
+3. Baza danych i API NASA (Epik 2).
+4. CRUD, strumieniowanie, lazy loading, SPA (Epiki 3 i 4).
 5. Domknięcie (Epik 5).
