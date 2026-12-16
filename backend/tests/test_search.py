@@ -1,3 +1,6 @@
+import logging
+
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.conftest import FakeNasaClient, nasa_image
@@ -63,3 +66,30 @@ def test_blank_query_is_rejected(client: TestClient, fake_nasa: FakeNasaClient) 
     assert client.get("/api/search", params={"q": "   "}).status_code == 422
     assert client.get("/api/search").status_code == 422
     assert fake_nasa.calls == []
+
+
+def test_search_logs_where_results_come_from(
+    client: TestClient, fake_nasa: FakeNasaClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake_nasa.results["saturn"] = [nasa_image("S1"), nasa_image("S2")]
+
+    with caplog.at_level(logging.INFO, logger="sciencenet"):
+        client.get("/api/search", params={"q": "Saturn"})
+        client.get("/api/search", params={"q": "Saturn"})
+        fake_nasa.fail = True
+        client.get("/api/search", params={"q": "jowisz"})
+
+    messages = [record.getMessage() for record in caplog.records]
+    assert 'Wyszukiwanie "saturn": brak w bazie – pytam API NASA' in messages
+    assert any(m.startswith('Wyszukiwanie "saturn": zapisano 2 zdjęcia z NASA') for m in messages)
+    assert any(m.startswith('Wyszukiwanie "saturn": 2 zdjęcia z bazy danych') for m in messages)
+    assert any(m.startswith('Wyszukiwanie "jowisz": API NASA niedostępne') for m in messages)
+
+
+def test_polish_plural() -> None:
+    from app.services.search import photos
+
+    assert [photos(n) for n in (0, 1, 2, 4, 5, 12, 22, 43, 100)] == [
+        "0 zdjęć", "1 zdjęcie", "2 zdjęcia", "4 zdjęcia", "5 zdjęć",
+        "12 zdjęć", "22 zdjęcia", "43 zdjęcia", "100 zdjęć",
+    ]

@@ -7,9 +7,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.database import create_tables
+from app.logging_config import setup_logging
 from app.routers import health, images, search
 
 settings = get_settings()
+setup_logging()
 
 
 @asynccontextmanager

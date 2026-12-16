@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 from collections.abc import AsyncIterator
 from typing import Annotated, Any
 
@@ -15,6 +16,7 @@ from app.schemas import ImageRead, SearchResponse
 from app.services.search import SearchResult, search_images
 
 router = APIRouter(prefix="/api", tags=["search"])
+logger = logging.getLogger("sciencenet.search")
 
 QueryParam = Annotated[
     str, Query(min_length=1, max_length=200, description="Szukana fraza, np. Supernova")
@@ -29,6 +31,7 @@ async def _run_search(session: AsyncSession, nasa: NasaClient, q: str) -> Search
     try:
         return await search_images(session, nasa, q)
     except NasaApiError as exc:
+        logger.warning('Wyszukiwanie "%s": API NASA niedostępne – błąd 502 (%s)', q.strip().lower(), exc)
         raise HTTPException(status_code=502, detail="API NASA jest chwilowo niedostępne") from exc
 
 

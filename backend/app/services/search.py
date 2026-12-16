@@ -1,5 +1,7 @@
 """Wyszukiwanie: najpierw baza danych, a gdy w niej nic nie ma – API NASA."""
+import logging
 import re
+import time
 from dataclasses import dataclass
 from typing import Literal
 
@@ -10,6 +12,17 @@ from sqlalchemy.orm import selectinload
 
 from app.models import Image, ImageSource, SearchQuery
 from app.nasa_client import NasaClient, NasaImage
+
+logger = logging.getLogger("sciencenet.search")
+
+
+def photos(count: int) -> str:
+    """Polska odmiana: 1 zdjęcie, 2–4 zdjęcia, 5+ zdjęć (ale 22 zdjęcia, 12 zdjęć)."""
+    if count == 1:
+        return "1 zdjęcie"
+    if 2 <= count % 10 <= 4 and not 12 <= count % 100 <= 14:
+        return f"{count} zdjęcia"
+    return f"{count} zdjęć"
 
 
 @dataclass
@@ -74,13 +87,19 @@ async def _save_nasa_results(
 
 async def search_images(session: AsyncSession, nasa: NasaClient, raw_query: str) -> SearchResult:
     query = normalize_query(raw_query)
+    start = time.perf_counter()
 
     # 1. Najpierw baza danych
     cached = await _find_query(session, query)
     if cached is not None and cached.images:
+        logger.info(
+            'Wyszukiwanie "%s": %s z bazy danych w %.2f s',
+            query, photos(len(cached.images)), time.perf_counter() - start,
+        )
         return SearchResult(query=query, source="database", images=list(cached.images))
 
     # 2. W bazie nic nie ma -> API NASA, a wyniki zapisujemy do bazy
+    logger.info('Wyszukiwanie "%s": brak w bazie – pytam API NASA', query)
     nasa_images = await nasa.search_images(query)
     try:
         images = await _save_nasa_results(session, query, nasa_images)
@@ -89,4 +108,8 @@ async def search_images(session: AsyncSession, nasa: NasaClient, raw_query: str)
         await session.rollback()
         cached = await _find_query(session, query)
         images = list(cached.images) if cached else []
+    logger.info(
+        'Wyszukiwanie "%s": zapisano %s z NASA w %.2f s',
+        query, photos(len(images)), time.perf_counter() - start,
+    )
     return SearchResult(query=query, source="nasa", images=images)
