@@ -73,7 +73,7 @@ function SearchResults({ query }: { query: string }) {
       {meta && (
         <p className="search-info">
           „{meta.query}”: {images.length} / {meta.count} zdjęć{" "}
-          <span className={`badge badge-${meta.source}`}>
+          <span className={`badge badge-from-${meta.source}`}>
             {meta.source === "database" ? "z bazy danych" : "z API NASA"}
           </span>
         </p>

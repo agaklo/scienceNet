@@ -9,6 +9,8 @@
   --danger: #b42318;
   --nasa: #0b3d91;
   --user: #2f7d32;
+  --from-database: #6941c6;
+  --from-nasa: #c4320a;
   --radius: 8px;
 }
 
@@ -24,6 +26,8 @@
     --danger: #f07167;
     --nasa: #6f9cf0;
     --user: #6cc070;
+    --from-database: #b692f6;
+    --from-nasa: #f38744;
   }
   html {
     color-scheme: dark;
@@ -208,8 +212,19 @@ a:focus-visible {
   background: var(--user);
 }
 
-.badge-database {
-  background: var(--user);
+/* skąd przyszły wyniki wyszukiwania – kolory inne niż plakietki NASA / Moje na kafelkach */
+.badge-from-database {
+  background: var(--from-database);
+}
+
+.badge-from-nasa {
+  background: var(--from-nasa);
+}
+
+@media (prefers-color-scheme: dark) {
+  .badge {
+    color: #0f1216; /* jasne tło plakietek w ciemnym motywie – ciemny tekst dla czytelności */
+  }
 }
 
 /* --- siatka kafelków --- */
