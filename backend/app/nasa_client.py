@@ -79,5 +79,8 @@ class NasaClient:
         except (httpx.HTTPError, ValueError) as exc:
             raise NasaApiError(f"Błąd API NASA: {exc}") from exc
 
-        items = payload.get("collection", {}).get("items", [])
+        collection = payload.get("collection") if isinstance(payload, dict) else None
+        items = collection.get("items") if isinstance(collection, dict) else None
+        if not isinstance(items, list):
+            raise NasaApiError("Nieoczekiwany format odpowiedzi API NASA")
         return [image for image in map(parse_item, items) if image is not None]

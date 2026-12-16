@@ -12,7 +12,10 @@ export function useImage(id: string) {
   useEffect(() => {
     const controller = new AbortController();
     getImage(id, controller.signal)
-      .then(setImage)
+      .then((data) => {
+        setImage(data);
+        setError(null);
+      })
       .catch((err: Error) => {
         if (err.name === "AbortError") return;
         setError(err instanceof ApiError && err.status === 404 ? "Nie ma takiego zdjęcia." : err.message);

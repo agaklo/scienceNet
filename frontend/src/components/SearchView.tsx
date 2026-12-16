@@ -10,35 +10,43 @@ import { type ImageItem, type SearchMeta, searchStream } from "@/lib/api";
 export default function SearchView() {
   // Fraza siedzi w adresie (?q=...) – działa „Wstecz” i można wysłać link do wyników.
   const query = useSearchParams().get("q")?.trim() ?? "";
-  const [input, setInput] = useState(query);
   const visit = useVisitKey();
+
+  return (
+    <>
+      {/* key: po „Wstecz” / „Dalej” pole pokazuje frazę z adresu */}
+      <SearchForm key={query} query={query} />
+      {/* key: nowa fraza albo powrót na stronę = wyniki od nowa (z bazy, więc szybko) */}
+      {query && <SearchResults key={`${query}-${visit}`} query={query} />}
+    </>
+  );
+}
+
+function SearchForm({ query }: { query: string }) {
+  const [input, setInput] = useState(query);
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const phrase = input.trim();
-    if (!phrase) return;
+    if (!phrase || phrase === query) return;
     // zmiana adresu bez przeładowania strony (shallow routing)
     window.history.pushState(null, "", `?q=${encodeURIComponent(phrase)}`);
   }
 
   return (
-    <>
-      <form className="search" onSubmit={handleSubmit} role="search">
-        <input
-          type="search"
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder="Szukaj zdjęć NASA, np. Supernova"
-          aria-label="Szukana fraza"
-          maxLength={200}
-        />
-        <button type="submit" disabled={!input.trim()}>
-          Szukaj
-        </button>
-      </form>
-      {/* key: nowa fraza albo powrót na stronę = wyniki od nowa (z bazy, więc szybko) */}
-      {query && <SearchResults key={`${query}-${visit}`} query={query} />}
-    </>
+    <form className="search" onSubmit={handleSubmit} role="search">
+      <input
+        type="search"
+        value={input}
+        onChange={(event) => setInput(event.target.value)}
+        placeholder="Szukaj zdjęć NASA, np. Supernova"
+        aria-label="Szukana fraza"
+        maxLength={200}
+      />
+      <button type="submit" disabled={!input.trim()}>
+        Szukaj
+      </button>
+    </form>
   );
 }
 

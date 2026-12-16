@@ -76,7 +76,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     cache: "no-store",
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    // nagłówek tylko przy wysyłaniu danych – zwykły GET nie wymaga wtedy dodatkowego
+    // zapytania wstępnego CORS (OPTIONS) przed każdym pobraniem
+    headers: init?.body ? { "Content-Type": "application/json", ...init.headers } : init?.headers,
   });
   if (!response.ok) {
     throw await toApiError(response);

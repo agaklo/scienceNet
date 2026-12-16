@@ -73,3 +73,10 @@ def test_search_images_raises_on_server_error(monkeypatch: pytest.MonkeyPatch) -
 
     with pytest.raises(NasaApiError):
         asyncio.run(NasaClient("https://images-api.nasa.gov").search_images("supernova"))
+
+
+def test_search_images_raises_on_unexpected_payload(monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_transport(monkeypatch, lambda request: httpx.Response(200, json=["nie", "to"]))
+
+    with pytest.raises(NasaApiError):
+        asyncio.run(NasaClient("https://images-api.nasa.gov").search_images("supernova"))

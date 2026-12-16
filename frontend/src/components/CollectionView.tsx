@@ -55,7 +55,11 @@ function InfiniteList({ source }: { source?: ImageSource }) {
     setLoading(true);
     try {
       const page = await listImages(images.length, PAGE_SIZE, source);
-      setImages((prev) => [...prev, ...page.items]);
+      setImages((prev) => {
+        // gdy w międzyczasie przybyło zdjęć, strony się przesuwają – pomijamy powtórki
+        const known = new Set(prev.map((image) => image.id));
+        return [...prev, ...page.items.filter((image) => !known.has(image.id))];
+      });
       setTotal(page.total);
       setError(null);
     } catch (err) {

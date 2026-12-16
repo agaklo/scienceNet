@@ -17,6 +17,8 @@ def _enable_sqlite_foreign_keys(dbapi_connection, _record) -> None:  # type: ign
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
+
+
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 
