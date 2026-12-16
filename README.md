@@ -28,6 +28,8 @@ copy .env.example .env                    # tylko za pierwszym razem
 - http://localhost:8000/api/health – test działania
 - http://localhost:8000/docs – dokumentacja API
 
+Tłumaczenie opisów (Argos Translate) działa lokalnie. Przy pierwszym otwarciu zdjęcia z NASA backend jednorazowo pobiera model angielski → polski (potrzebny internet), potem działa bez sieci. Po aktualizacji projektu uruchom ponownie `pip install -r requirements.txt`.
+
 ### Frontend (Next.js) – terminal 2
 ```powershell
 cd frontend

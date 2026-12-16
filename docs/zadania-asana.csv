@@ -29,3 +29,8 @@
 5.1 README: jak uruchomić,Epik 5 – Domknięcie,Instrukcja uruchomienia backendu i frontendu.,dokumentacja
 5.2 Przegląd kodu i poprawki,Epik 5 – Domknięcie,,jakość
 5.3 Demo,Epik 5 – Domknięcie,"Pokaz działania: wyszukiwanie, cache, CRUD, strumień.",dokumentacja
+6.1 Backend: moduł tłumacza,Epik 6 – Tłumaczenie,"Argos Translate en→pl, model pobierany przy pierwszym użyciu.","backend,tłumaczenie"
+6.2 Backend: pola tłumaczenia w bazie,Epik 6 – Tłumaczenie,"title_pl, description_pl + dopisywanie kolumn w istniejącej bazie.","backend,baza"
+6.3 Backend: endpoint tłumaczenia,Epik 6 – Tłumaczenie,"POST /api/images/{id}/translate, kasowanie tłumaczenia po edycji tekstu.","backend,tłumaczenie"
+6.4 Testy tłumaczenia,Epik 6 – Tłumaczenie,Testy z podmienionym modelem.,"backend,testy"
+6.5 Frontend: tłumaczenie na stronie zdjęcia,Epik 6 – Tłumaczenie,"Przełącznik PL / Oryginał (EN), podpis modelu, polskie tytuły na kafelkach.","frontend,tłumaczenie"

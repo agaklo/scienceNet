@@ -7,7 +7,8 @@ import { useState } from "react";
 
 import LazyImage from "@/components/LazyImage";
 import { useImage } from "@/components/useImage";
-import { deleteImage } from "@/lib/api";
+import { useTranslation } from "@/components/useTranslation";
+import { deleteImage, TRANSLATION_MODEL } from "@/lib/api";
 
 // Kod podglądu pobierany dopiero, gdy użytkownik kliknie zdjęcie.
 const Lightbox = dynamic(() => import("@/components/Lightbox"));
@@ -16,6 +17,8 @@ export default function ImageDetail() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { image, error } = useImage(id);
+  const translation = useTranslation(image);
+  const [showOriginal, setShowOriginal] = useState(false);
   const [preview, setPreview] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -24,6 +27,9 @@ export default function ImageDetail() {
   if (!image) return <p className="muted">Ładowanie…</p>;
 
   const big = image.image_url ?? image.thumb_url;
+  const polish = translation.status === "done" && !showOriginal;
+  const title = polish ? translation.title : image.title;
+  const description = polish ? translation.description : image.description;
 
   async function handleDelete() {
     if (!image || !window.confirm(`Usunąć zdjęcie „${image.title}”?`)) return;
@@ -42,7 +48,36 @@ export default function ImageDetail() {
       <button type="button" className="link-button" onClick={() => router.back()}>
         ← Wróć
       </button>
-      <h1>{image.title}</h1>
+      <h1 lang={polish ? "pl" : undefined}>{title}</h1>
+      {translation.status !== "none" && (
+        <div className="translation" aria-live="polite">
+          {translation.status === "loading" && (
+            <p className="muted">Tłumaczę tytuł i opis modelem {TRANSLATION_MODEL}…</p>
+          )}
+          {translation.status === "error" && <p className="error">{translation.message}</p>}
+          {translation.status === "done" && (
+            <>
+              <div className="filters" role="group" aria-label="Język opisu">
+                <button
+                  type="button"
+                  className={showOriginal ? "filter" : "filter active"}
+                  onClick={() => setShowOriginal(false)}
+                >
+                  PL
+                </button>
+                <button
+                  type="button"
+                  className={showOriginal ? "filter active" : "filter"}
+                  onClick={() => setShowOriginal(true)}
+                >
+                  Oryginał (EN)
+                </button>
+              </div>
+              <span className="muted">Tłumaczenie maszynowe – {TRANSLATION_MODEL}</span>
+            </>
+          )}
+        </div>
+      )}
 
       <button
         type="button"
@@ -51,7 +86,7 @@ export default function ImageDetail() {
         aria-label="Powiększ zdjęcie"
         disabled={!big}
       >
-        <LazyImage sources={[image.image_url, image.thumb_url]} alt={image.title} />
+        <LazyImage sources={[image.image_url, image.thumb_url]} alt={title} />
       </button>
 
       <dl className="meta">
@@ -79,7 +114,11 @@ export default function ImageDetail() {
           </>
         )}
       </dl>
-      {image.description && <p className="description">{image.description}</p>}
+      {description && (
+        <p className="description" lang={polish ? "pl" : undefined}>
+          {description}
+        </p>
+      )}
 
       {deleteError && <p className="error">{deleteError}</p>}
       <div className="actions">

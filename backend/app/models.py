@@ -38,6 +38,9 @@ class Image(Base):
     keywords: Mapped[list[str]] = mapped_column(JSON, default=list)
     thumb_url: Mapped[str | None] = mapped_column(String(1000))  # miniatura (~thumb)
     image_url: Mapped[str | None] = mapped_column(String(1000))  # większa wersja (~medium)
+    # tłumaczenie maszynowe na polski (puste = jeszcze nieprzetłumaczone)
+    title_pl: Mapped[str | None] = mapped_column(String(1000))
+    description_pl: Mapped[str | None] = mapped_column(Text)
     source: Mapped[ImageSource] = mapped_column(
         Enum(ImageSource, values_callable=lambda e: [m.value for m in e]), default=ImageSource.USER
     )

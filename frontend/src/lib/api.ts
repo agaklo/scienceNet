@@ -15,6 +15,9 @@ export interface ImageItem {
   keywords: string[];
   thumb_url: string | null;
   image_url: string | null;
+  /** Tłumaczenie maszynowe na polski (null = jeszcze nie przetłumaczono). */
+  title_pl: string | null;
+  description_pl: string | null;
   source: ImageSource;
   created_at: string;
   updated_at: string;
@@ -110,6 +113,13 @@ export const updateImage = (id: number, data: ImageInput) =>
 
 export const deleteImage = (id: number) =>
   request<void>(`/api/images/${id}`, { method: "DELETE" });
+
+/** Tłumaczy tytuł i opis modelem na backendzie (wynik zapisuje się w bazie). */
+export const translateImage = (id: number, signal?: AbortSignal) =>
+  request<ImageItem>(`/api/images/${id}/translate`, { method: "POST", signal });
+
+/** Nazwa modelu pokazywana pod tłumaczeniem. */
+export const TRANSLATION_MODEL = "Argos Translate (en→pl)";
 
 /**
  * Wyszukiwanie strumieniowe: czyta odpowiedź NDJSON linia po linii

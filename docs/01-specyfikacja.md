@@ -2,7 +2,7 @@
 
 ## 1. Cel projektu
 
-Portal typu ScienceNet do wyszukiwania i przeglądania zdjęć naukowych z darmowego API NASA (NASA Image and Video Library). Wyniki są zapisywane we własnej bazie danych, a użytkownik może nimi zarządzać (pełny CRUD).
+Portal typu ScienceNet do wyszukiwania i przeglądania zdjęć naukowych z darmowego API NASA (NASA Image and Video Library). Wyniki są zapisywane we własnej bazie danych, a użytkownik może nimi zarządzać (pełny CRUD). Angielskie tytuły i opisy zdjęć są tłumaczone na polski przez model tłumaczenia maszynowego.
 
 ## 2. Wymagania
 
@@ -16,6 +16,7 @@ Portal typu ScienceNet do wyszukiwania i przeglądania zdjęć naukowych z darmo
 | F4 | Kolejne wyszukiwanie tej samej frazy zaczyna się od bazy danych; dopiero gdy w bazie nic nie ma – odpytujemy NASA. |
 | F5 | Pełny CRUD na zdjęciach: dodawanie (Create), odczyt listy i szczegółów (Read), edycja (Update), usuwanie (Delete). |
 | F6 | Zdjęcia ładują się strumieniowo, pojedynczo, asynchronicznie (każde pojawia się na ekranie, gdy tylko dotrze). |
+| F7 | Tytuły i opisy zdjęć z NASA są tłumaczone na polski modelem tłumaczenia maszynowego (nie ręcznie); można przełączyć się na oryginał. |
 
 ### 2.2 Niefunkcjonalne
 
@@ -27,6 +28,7 @@ Portal typu ScienceNet do wyszukiwania i przeglądania zdjęć naukowych z darmo
 | N4 | Lazy loading – obrazy i cięższe komponenty ładowane dopiero, gdy są potrzebne. |
 | N5 | Kod w VS Code, w katalogu `scienceNet`, wersjonowany w Git (GitHub). |
 | N6 | Dokumentacja zadania w Google Docs, zadania w Asanie (lub Jirze), przepływ danych w Draw.io. |
+| N7 | Tłumaczenie darmowe i lokalne – model działa na komputerze z backendem, bez płatnych usług w chmurze. |
 
 ## 3. Architektura
 
@@ -35,6 +37,7 @@ Portal typu ScienceNet do wyszukiwania i przeglądania zdjęć naukowych z darmo
         │  HTTP (JSON / strumień NDJSON)
         ▼
 [Backend: FastAPI] ──── SQLAlchemy ────► [Baza: SQLite – plik backend/sciencenet.db]
+        │      └──────── wątek ──────────► [Model tłumaczący: Argos Translate en→pl]
         │  httpx (async)
         ▼
 [NASA Image API: images-api.nasa.gov]
@@ -51,6 +54,7 @@ scienceNet/
 │   │   ├── models.py     # tabele (SQLAlchemy)
 │   │   ├── schemas.py    # walidacja (Pydantic)
 │   │   ├── nasa_client.py# klient API NASA
+│   │   ├── translator.py # tłumaczenie maszynowe (Argos Translate)
 │   │   ├── services/     # logika: "najpierw baza, potem NASA"
 │   │   └── routers/      # endpointy: search, images (CRUD)
 │   ├── tests/
@@ -82,6 +86,8 @@ scienceNet/
 | keywords | JSON (lista) | słowa kluczowe |
 | thumb_url | str | adres miniatury (`~thumb.jpg`) |
 | image_url | str | adres większej wersji (`~medium.jpg`) |
+| title_pl | str, nullable | tytuł przetłumaczony przez model (puste = jeszcze nieprzetłumaczony) |
+| description_pl | text, nullable | opis przetłumaczony przez model |
 | source | enum: `nasa` / `user` | skąd pochodzi rekord |
 | created_at / updated_at | datetime | znaczniki czasu |
 
@@ -118,6 +124,7 @@ scienceNet/
 | POST | `/api/images` | dodanie zdjęcia |
 | PUT | `/api/images/{id}` | edycja zdjęcia (wszystkie pola formularza) |
 | DELETE | `/api/images/{id}` | usunięcie zdjęcia |
+| POST | `/api/images/{id}/translate` | tłumaczenie tytułu i opisu modelem; wynik zapisany w bazie, kolejne wywołanie zwraca go od razu |
 | GET | `/api/health` | test, czy backend działa |
 
 Dokumentacja API generuje się automatycznie: `http://localhost:8000/docs`.
@@ -144,7 +151,7 @@ Opcjonalne opóźnienie między zdjęciami ustawia się w `backend/.env`: `STREA
 |-------|-------|------|
 | Wyszukiwarka | `/?q=fraza` | pole wyszukiwania + siatka kafelków wypełniana strumieniowo; informacja, czy wyniki są z bazy, czy z NASA |
 | Kolekcja | `/kolekcja` | wszystkie zdjęcia z bazy, „nieskończone przewijanie”, filtr: Wszystkie / Z NASA / Moje |
-| Szczegóły zdjęcia | `/zdjecie/{id}` | duży podgląd (kliknięcie – pełny ekran), opis, przyciski Edytuj / Usuń (z potwierdzeniem) |
+| Szczegóły zdjęcia | `/zdjecie/{id}` | duży podgląd (kliknięcie – pełny ekran), opis po polsku z przełącznikiem PL / Oryginał (EN), przyciski Edytuj / Usuń (z potwierdzeniem) |
 | Dodawanie | `/dodaj` | formularz nowego zdjęcia |
 | Edycja | `/zdjecie/{id}/edytuj` | ten sam formularz z wypełnionymi danymi |
 
@@ -156,6 +163,17 @@ Opcjonalne opóźnienie między zdjęciami ustawia się w `backend/.env`: `STREA
 - obrazki: `loading="lazy"` + `decoding="async"` – każdy pobierany osobno, dopiero gdy zbliża się do ekranu, i płynnie pojawia się po załadowaniu (zwykły `<img>`, bo adresy zdjęć dodanych przez użytkownika mogą prowadzić do dowolnych serwerów),
 - kolekcja: `IntersectionObserver` doładowuje kolejne strony (po 24 zdjęcia) przed dojściem do końca listy,
 - kod: `next/dynamic` – formularz i podgląd pełnoekranowy pobierane dopiero, gdy są potrzebne.
+
+### 3.7 Tłumaczenie maszynowe
+- **Model:** Argos Translate, pakiet angielski → polski. Darmowy, z otwartym kodem, działa lokalnie na komputerze z backendem – bez kont, kluczy i płatnych usług. Pakiet językowy pobiera się automatycznie przy pierwszym tłumaczeniu (jednorazowo, wymaga internetu), potem działa bez sieci.
+- **Kiedy:** na żądanie – po otwarciu strony zdjęcia z NASA. Tłumaczenie wszystkich wyników od razu przy wyszukiwaniu trwałoby zbyt długo (do 100 opisów na frazę).
+- **Zapis:** wynik trafia do pól `title_pl` i `description_pl`; przy kolejnym otwarciu jest od razu, bez ponownego uruchamiania modelu. Kafelki w wyszukiwarce i kolekcji pokazują polski tytuł, gdy tłumaczenie już istnieje.
+- **Edycja:** zmiana tytułu lub opisu kasuje stare tłumaczenie; nowe powstaje przy następnym otwarciu zdjęcia.
+- **Zdjęcia dodane ręcznie** (`source = user`) nie są tłumaczone – zakładamy, że są już po polsku.
+- **Wydajność:** model działa na procesorze w osobnym wątku, więc w tym czasie serwer obsługuje inne zapytania. Gdy model jest niedostępny (np. brak internetu przy pierwszym pobraniu) – kod 503, a strona pokazuje oryginał z komunikatem.
+- **Oznaczenie:** pod tytułem widać „Tłumaczenie maszynowe – Argos Translate (en→pl)”, a przełącznik PL / Oryginał (EN) pokazuje tekst źródłowy.
+- **Wymienność:** model jest zamknięty w module `translator.py`; podmiana na inny (np. większy model lub usługę) nie wymaga zmian w reszcie kodu. W testach używany jest udawany tłumacz.
+- **Istniejąca baza:** przy starcie backendu brakujące kolumny są dopisywane automatycznie – baza z wcześniej pobranymi zdjęciami działa bez kasowania.
 
 ## 4. Podział zadań (do Asany / Jiry)
 
@@ -202,6 +220,13 @@ Kolumny tablicy: **Do zrobienia → W trakcie → Do sprawdzenia → Zrobione**.
 - 5.1 README: jak uruchomić projekt
 - 5.2 Przegląd kodu i poprawki
 - 5.3 Prezentacja / demo
+
+### Epik 6 – Tłumaczenie
+- 6.1 Backend: moduł tłumacza (Argos Translate en→pl, pobieranie modelu przy pierwszym użyciu)
+- 6.2 Backend: pola `title_pl` / `description_pl` i dopisywanie brakujących kolumn w istniejącej bazie
+- 6.3 Backend: endpoint `POST /api/images/{id}/translate`, kasowanie tłumaczenia po edycji tekstu
+- 6.4 Testy tłumaczenia (z podmienionym modelem)
+- 6.5 Frontend: tłumaczenie na stronie zdjęcia, przełącznik PL / Oryginał (EN), polskie tytuły na kafelkach
 
 ## 5. Kolejność realizacji
 1. Organizacja.

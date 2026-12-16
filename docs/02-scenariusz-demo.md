@@ -10,7 +10,8 @@ Czas: ok. 10 minut. Każdy krok: **co zrobić** → **co powiedzieć** → **kt�
 4. Wybierz frazy, których jeszcze nie szukano (podgląd w tabeli `search_queries` w `backend/sciencenet.db`), np. **Apollo 11** i **Hubble nebula**.
 5. Przygotuj adres obrazka do dodania ręcznego, np.
    `https://upload.wikimedia.org/wikipedia/commons/c/c1/Saturn_-_April_25_2016_%2837612580000%29.png`
-6. W drugiej karcie otwórz:
+6. Otwórz przed pokazem jedno dowolne zdjęcie z NASA – backend pobierze model tłumaczący (jednorazowo) i go załaduje, więc na pokazie tłumaczenie pójdzie szybko.
+7. W drugiej karcie otwórz:
    - Google Docs ze specyfikacją,
    - tablicę w Asanie,
    - diagram w Draw.io,
@@ -57,6 +58,14 @@ Opcjonalnie – czysta baza: zatrzymaj backend (Ctrl+C), usuń plik `backend/sci
 - **Powiedz:** „Kolekcja to wszystkie zdjęcia z bazy. Kolejne strony doładowują się same przy przewijaniu. Podgląd pełnoekranowy i formularz to osobne fragmenty kodu – przeglądarka pobiera je dopiero, gdy są potrzebne.”
 - **Wymaganie:** CRUD – Read, lazy loading kodu (`next/dynamic`), nieskończone przewijanie.
 
+### 5a. Tłumaczenie modelem (1 min)
+- **Zrób:** otwórz zdjęcie z NASA, którego jeszcze nie otwierano (np. z wyników „Hubble nebula”).
+- **Pokaż:** napis „Tłumaczę tytuł i opis modelem…”, po chwili polski tytuł i opis; w terminalu backendu komunikat „Przetłumaczono zdjęcie … modelem Argos Translate (en→pl) w … s”.
+- **Zrób:** kliknij **Oryginał (EN)**, potem **PL**.
+- **Zrób:** wróć (← Wróć) i otwórz to samo zdjęcie jeszcze raz – tłumaczenie jest od razu, bo zapisało się w bazie.
+- **Powiedz:** „Tłumaczy model Argos Translate, który działa lokalnie i za darmo. Tłumaczenie powstaje przy pierwszym otwarciu zdjęcia i zapisuje się w bazie. Po edycji tytułu lub opisu tłumaczenie robi się od nowa.”
+- **Wymaganie:** tłumaczenie maszynowe (F7).
+
 ### 6. Create – dodanie zdjęcia (1 min)
 - **Zrób:** **Dodaj zdjęcie** → tytuł `Saturn – zdjęcie z Wikipedii`, słowa kluczowe `saturn, pierścienie`, adres dużego zdjęcia z przygotowania → **Dodaj zdjęcie**.
 - **Pokaż:** strona szczegółów z plakietką **„Moje”**; w Kolekcji filtr **Moje**.
@@ -87,7 +96,10 @@ Opcjonalnie – czysta baza: zatrzymaj backend (Ctrl+C), usuń plik `backend/sci
 | Dlaczego SQLite? | Darmowa, wbudowana w Pythona, bez instalacji i kont w chmurze; dzięki SQLAlchemy można ją wymienić, zmieniając jedną linię w `.env`. |
 | Na czym polega strumieniowanie? | Backend wysyła odpowiedź linia po linii (format NDJSON – jedna linia = jedno zdjęcie), a frontend dorysowuje kafelek z każdą linią, nie czekając na całość. |
 | Co się stanie po usunięciu wszystkich zdjęć frazy? | Następne wyszukiwanie tej frazy znów zapyta NASA. |
+| Kto tłumaczy opisy? | Model tłumaczenia maszynowego Argos Translate (angielski → polski), uruchamiany na backendzie. Nie ma ręcznie wpisanych tłumaczeń. |
+| Czemu nie tłumaczycie od razu przy wyszukiwaniu? | Jedna fraza to do 100 opisów – tłumaczenie wszystkich trwałoby długo. Tłumaczymy na żądanie i zapisujemy wynik w bazie. |
 
 ## Plan awaryjny
 - **Brak internetu / NASA nie odpowiada:** pokaż wyszukiwanie frazy, która już jest w bazie (np. `saturn`) – działa bez NASA. Brak odpowiedzi NASA możesz pokazać jako zaletę: czytelny komunikat zamiast awarii.
+- **Tłumaczenie pokazuje błąd „Tłumacz niedostępny”:** model nie został pobrany (brak internetu przy pierwszym użyciu). Strona dalej pokazuje oryginał – pomiń krok 5a.
 - **Czerwony napis „Brak połączenia z backendem” w stopce:** backend nie działa – uruchom go ponownie w terminalu 1.

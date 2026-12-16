@@ -19,6 +19,8 @@ class ImageRead(BaseModel):
     keywords: list[str]
     thumb_url: str | None
     image_url: str | None
+    title_pl: str | None = None  # tłumaczenie maszynowe (None = jeszcze nie przetłumaczono)
+    description_pl: str | None = None
     source: ImageSource
     created_at: datetime
     updated_at: datetime

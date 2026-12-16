@@ -13,9 +13,10 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app import models  # noqa: E402, F401
 from app.database import Base, get_session  # noqa: E402
-from app.dependencies import get_nasa_client  # noqa: E402
+from app.dependencies import get_nasa_client, get_translator  # noqa: E402
 from app.main import app  # noqa: E402
 from app.nasa_client import NasaApiError, NasaImage  # noqa: E402
+from app.translator import TranslationError  # noqa: E402
 
 
 class FakeNasaClient:
@@ -31,6 +32,22 @@ class FakeNasaClient:
         if self.fail:
             raise NasaApiError("niedostępne")
         return self.results.get(query, [])
+
+
+class FakeTranslator:
+    """Udaje model tłumaczący: dopisuje „[PL] ” i zapamiętuje przetłumaczone teksty."""
+
+    name = "Udawany tłumacz"
+
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+        self.fail = False
+
+    def translate(self, text: str) -> str:
+        self.calls.append(text)
+        if self.fail:
+            raise TranslationError("model niedostępny")
+        return f"[PL] {text}"
 
 
 def nasa_image(nasa_id: str, title: str = "Zdjęcie") -> NasaImage:
@@ -49,7 +66,12 @@ def fake_nasa() -> FakeNasaClient:
 
 
 @pytest.fixture
-def client(fake_nasa: FakeNasaClient) -> Iterator[TestClient]:
+def fake_translator() -> FakeTranslator:
+    return FakeTranslator()
+
+
+@pytest.fixture
+def client(fake_nasa: FakeNasaClient, fake_translator: FakeTranslator) -> Iterator[TestClient]:
     # osobna, pusta baza w pamięci dla każdego testu
     engine = create_async_engine(
         "sqlite+aiosqlite:///:memory:",
@@ -64,6 +86,7 @@ def client(fake_nasa: FakeNasaClient) -> Iterator[TestClient]:
 
     app.dependency_overrides[get_session] = override_session
     app.dependency_overrides[get_nasa_client] = lambda: fake_nasa
+    app.dependency_overrides[get_translator] = lambda: fake_translator
 
     with TestClient(app) as test_client:
         test_client.portal.call(_create_tables, engine)
