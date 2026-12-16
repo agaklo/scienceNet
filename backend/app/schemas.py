@@ -1,8 +1,8 @@
 """Schematy danych wysyłanych i odbieranych przez API (walidacja Pydantic)."""
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models import ImageSource
 
@@ -28,4 +28,45 @@ class SearchResponse(BaseModel):
     query: str
     source: Literal["database", "nasa"]  # skąd przyszły wyniki
     count: int
+    items: list[ImageRead]
+
+
+URL_PATTERN = r"^https?://\S+$"
+
+
+class ImageBase(BaseModel):
+    """Pola, które użytkownik może ustawić przy dodawaniu i edycji zdjęcia."""
+
+    title: str = Field(min_length=1, max_length=500)
+    description: str | None = Field(default=None, max_length=10_000)
+    date_created: datetime | None = None
+    center: str | None = Field(default=None, max_length=100)
+    keywords: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(
+        default_factory=list, max_length=50
+    )
+    thumb_url: str | None = Field(default=None, max_length=1000, pattern=URL_PATTERN)
+    image_url: str | None = Field(default=None, max_length=1000, pattern=URL_PATTERN)
+
+    @field_validator("title")
+    @classmethod
+    def title_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Tytuł nie może być pusty")
+        return value.strip()
+
+
+class ImageCreate(ImageBase):
+    """POST /api/images"""
+
+
+class ImageUpdate(ImageBase):
+    """PUT /api/images/{id} – pełna edycja (formularz wysyła wszystkie pola)."""
+
+
+class ImagePage(BaseModel):
+    """Jedna strona listy zdjęć (paginacja / nieskończone przewijanie)."""
+
+    total: int
+    skip: int
+    limit: int
     items: list[ImageRead]

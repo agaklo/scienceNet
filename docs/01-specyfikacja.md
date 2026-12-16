@@ -113,14 +113,30 @@ scienceNet/
 |--------|---------|------|
 | GET | `/api/search?q=` | wyszukiwanie, cała odpowiedź naraz (JSON) – pole `source` mówi, czy wyniki są z bazy, czy z NASA |
 | GET | `/api/search/stream?q=` | wyszukiwanie, odpowiedź strumieniowa NDJSON |
-| GET | `/api/images?skip=&limit=` | lista zdjęć (paginacja) |
+| GET | `/api/images?skip=&limit=&source=` | lista zdjęć od najnowszych (paginacja, opcjonalny filtr `nasa` / `user`) |
 | GET | `/api/images/{id}` | szczegóły zdjęcia |
 | POST | `/api/images` | dodanie zdjęcia |
-| PUT | `/api/images/{id}` | edycja zdjęcia |
+| PUT | `/api/images/{id}` | edycja zdjęcia (wszystkie pola formularza) |
 | DELETE | `/api/images/{id}` | usunięcie zdjęcia |
 | GET | `/api/health` | test, czy backend działa |
 
 Dokumentacja API generuje się automatycznie: `http://localhost:8000/docs`.
+
+**Zasady CRUD**
+- Ręcznie dodane zdjęcie dostaje `source = user` i nie ma `nasa_id`.
+- Edytować i usuwać można każde zdjęcie – również pobrane z NASA. Poprawki zostają przy kolejnych wyszukiwaniach.
+- Usunięte zdjęcie znika z wyników wszystkich fraz. Gdy fraza straci wszystkie zdjęcia, następne wyszukiwanie znów odpytuje NASA.
+- Błędne dane (np. pusty tytuł, adres obrazka bez `http://` / `https://`) – kod 422; brak zdjęcia – kod 404.
+
+**Format strumienia `/api/search/stream`** (NDJSON – każda linia to osobny JSON):
+
+```
+{"type": "meta", "query": "supernova", "source": "nasa", "count": 100}
+{"type": "image", "image": {...}}      ← po jednej linii na każde zdjęcie
+{"type": "end"}
+```
+
+Opcjonalne opóźnienie między zdjęciami ustawia się w `backend/.env`: `STREAM_DELAY_MS` (domyślnie 0).
 
 ### 3.6 Frontend (widoki SPA)
 - **Strona główna / wyszukiwarka** – pole wyszukiwania + siatka kafelków wypełniana strumieniowo.
