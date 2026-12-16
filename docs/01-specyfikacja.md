@@ -234,3 +234,4 @@ Kolumny tablicy: **Do zrobienia → W trakcie → Do sprawdzenia → Zrobione**.
 3. Baza i NASA (Epik 2).
 4. CRUD, strumieniowanie, lazy loading, SPA (Epiki 3 i 4).
 5. Domknięcie (Epik 5).
+6. Tłumaczenie (Epik 6).
