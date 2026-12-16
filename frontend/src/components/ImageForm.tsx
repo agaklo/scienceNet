@@ -72,6 +72,10 @@ export default function ImageForm({ initial, submitLabel, onSubmit, onCancel }: 
         Słowa kluczowe (oddzielone przecinkami)
         <input name="keywords" defaultValue={initial?.keywords.join(", ")} placeholder="mars, łazik" />
       </label>
+      <p className="hint">
+        Adres obrazka: otwórz obrazek w przeglądarce, kliknij go prawym przyciskiem i wybierz{" "}
+        <strong>Kopiuj adres obrazu</strong>. Adres strony z wynikami (np. google.com/imgres…) nie zadziała.
+      </p>
       <label>
         Adres miniatury
         <input name="thumb_url" type="url" pattern={URL_PATTERN} maxLength={1000} defaultValue={initial?.thumb_url ?? ""} placeholder="https://…" />

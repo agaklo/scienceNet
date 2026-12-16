@@ -365,6 +365,11 @@ a:focus-visible {
   flex: 1;
 }
 
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .form-row {
   display: flex;
   gap: 1rem;

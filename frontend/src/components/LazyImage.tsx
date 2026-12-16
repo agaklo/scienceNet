@@ -3,7 +3,8 @@
 import { useState } from "react";
 
 interface Props {
-  src: string | null;
+  /** Adresy w kolejności prób: gdy pierwszy się nie wczyta, próbujemy następnego. */
+  sources: (string | null | undefined)[];
   alt: string;
   className?: string;
 }
@@ -16,23 +17,27 @@ interface Props {
  * Zwykły <img> zamiast next/image, bo adresy obrazków mogą prowadzić do dowolnych
  * serwerów (zdjęcia dodane przez użytkownika), a next/image wymaga listy dozwolonych domen.
  */
-export default function LazyImage({ src, alt, className = "" }: Props) {
-  const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
+export default function LazyImage({ sources, alt, className = "" }: Props) {
+  const urls = [...new Set(sources.filter((url): url is string => Boolean(url)))];
+  const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const src = urls[attempt];
 
-  if (!src || status === "error") {
+  if (!src) {
     return <div className={`lazy-image lazy-image-empty ${className}`}>Brak obrazka</div>;
   }
 
   return (
-    <div className={`lazy-image ${className}`} data-status={status}>
+    <div className={`lazy-image ${className}`} data-status={loaded ? "loaded" : "loading"}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        key={src}
         src={src}
         alt={alt}
         loading="lazy"
         decoding="async"
-        onLoad={() => setStatus("loaded")}
-        onError={() => setStatus("error")}
+        onLoad={() => setLoaded(true)}
+        onError={() => setAttempt((a) => a + 1)}
       />
     </div>
   );

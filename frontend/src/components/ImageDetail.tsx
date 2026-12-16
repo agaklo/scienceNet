@@ -51,7 +51,7 @@ export default function ImageDetail() {
         aria-label="Powiększ zdjęcie"
         disabled={!big}
       >
-        <LazyImage src={big} alt={image.title} />
+        <LazyImage sources={[image.image_url, image.thumb_url]} alt={image.title} />
       </button>
 
       <dl className="meta">
