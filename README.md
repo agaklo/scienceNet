@@ -11,6 +11,7 @@ Portal do wyszukiwania i przeglądania zdjęć z NASA Image and Video Library.
 - [Diagram przepływu danych (Draw.io)](docs/przeplyw-danych.drawio) – [podgląd PNG](docs/przeplyw-danych.png)
 - [Zadania do importu w Asanie / Jirze (CSV)](docs/zadania-asana.csv)
 - [Instrukcja: Google Docs, Asana, Draw.io, GitHub](docs/00-instrukcja-narzedzia.md)
+- [Scenariusz demo](docs/02-scenariusz-demo.md)
 
 ## Uruchomienie
 
