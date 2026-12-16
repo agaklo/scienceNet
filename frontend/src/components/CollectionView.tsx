@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import ImageCard from "@/components/ImageCard";
+import { useVisitKey } from "@/components/useVisitKey";
 import { type ImageItem, type ImageSource, listImages } from "@/lib/api";
 
 const PAGE_SIZE = 24;
@@ -15,6 +16,7 @@ const FILTERS: { value: ImageSource | undefined; label: string }[] = [
 
 export default function CollectionView() {
   const [source, setSource] = useState<ImageSource | undefined>(undefined);
+  const visit = useVisitKey();
 
   return (
     <>
@@ -30,8 +32,8 @@ export default function CollectionView() {
           </button>
         ))}
       </div>
-      {/* key: zmiana filtra = lista od nowa */}
-      <InfiniteList key={source ?? "all"} source={source} />
+      {/* key: zmiana filtra albo powrót na stronę = lista pobrana od nowa */}
+      <InfiniteList key={`${source ?? "all"}-${visit}`} source={source} />
     </>
   );
 }

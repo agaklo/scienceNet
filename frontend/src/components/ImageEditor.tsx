@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
 
 import { useImage } from "@/components/useImage";
+import { useVisitKey } from "@/components/useVisitKey";
 import { createImage, type ImageInput, updateImage } from "@/lib/api";
 
 // Formularz ładowany leniwie – jego kod nie obciąża wyszukiwarki ani kolekcji.
@@ -14,13 +15,14 @@ const ImageForm = dynamic(() => import("@/components/ImageForm"), {
 /** Dodawanie nowego zdjęcia. */
 export function NewImage() {
   const router = useRouter();
+  const visit = useVisitKey(); // po powrocie na stronę formularz jest pusty
 
   async function handleSubmit(data: ImageInput) {
     const created = await createImage(data);
     router.push(`/zdjecie/${created.id}`);
   }
 
-  return <ImageForm submitLabel="Dodaj zdjęcie" onSubmit={handleSubmit} onCancel={() => router.back()} />;
+  return <ImageForm key={visit} submitLabel="Dodaj zdjęcie" onSubmit={handleSubmit} onCancel={() => router.back()} />;
 }
 
 /** Edycja istniejącego zdjęcia. */
@@ -38,6 +40,7 @@ export function EditImage() {
   }
 
   return (
-    <ImageForm initial={image} submitLabel="Zapisz zmiany" onSubmit={handleSubmit} onCancel={() => router.back()} />
+    // key: formularz wypełniany zawsze aktualnymi danymi z bazy
+    <ImageForm key={image.updated_at} initial={image} submitLabel="Zapisz zmiany" onSubmit={handleSubmit} onCancel={() => router.back()} />
   );
 }

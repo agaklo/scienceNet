@@ -4,12 +4,14 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import ImageCard from "@/components/ImageCard";
+import { useVisitKey } from "@/components/useVisitKey";
 import { type ImageItem, type SearchMeta, searchStream } from "@/lib/api";
 
 export default function SearchView() {
   // Fraza siedzi w adresie (?q=...) – działa „Wstecz” i można wysłać link do wyników.
   const query = useSearchParams().get("q")?.trim() ?? "";
   const [input, setInput] = useState(query);
+  const visit = useVisitKey();
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -34,8 +36,8 @@ export default function SearchView() {
           Szukaj
         </button>
       </form>
-      {/* key: nowa fraza = nowy komponent z czystym stanem */}
-      {query && <SearchResults key={query} query={query} />}
+      {/* key: nowa fraza albo powrót na stronę = wyniki od nowa (z bazy, więc szybko) */}
+      {query && <SearchResults key={`${query}-${visit}`} query={query} />}
     </>
   );
 }
