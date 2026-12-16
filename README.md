@@ -34,7 +34,7 @@ npm install                               # tylko za pierwszym razem
 copy .env.example .env.local              # tylko za pierwszym razem
 npm run dev
 ```
-- http://localhost:3000 – aplikacja
+- http://localhost:3000 – aplikacja (wyszukiwarka, kolekcja, dodawanie i edycja zdjęć)
 
 ### Testy backendu
 ```powershell

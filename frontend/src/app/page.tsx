@@ -1,11 +1,14 @@
-import BackendStatus from "@/components/BackendStatus";
+import { Suspense } from "react";
 
-export default function Home() {
+import SearchView from "@/components/SearchView";
+
+export default function SearchPage() {
   return (
-    <main className="container">
-      <h1>ScienceNet</h1>
-      <p>Wyszukiwarka zdjęć NASA – szkielet aplikacji.</p>
-      <BackendStatus />
-    </main>
+    <>
+      <h1>Wyszukiwarka zdjęć NASA</h1>
+      <Suspense fallback={<p className="muted">Ładowanie…</p>}>
+        <SearchView />
+      </Suspense>
+    </>
   );
 }

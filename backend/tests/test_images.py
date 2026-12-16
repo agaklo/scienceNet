@@ -92,3 +92,10 @@ def test_missing_image_returns_404(client: TestClient) -> None:
     assert client.get("/api/images/999").status_code == 404
     assert client.put("/api/images/999", json={"title": "x"}).status_code == 404
     assert client.delete("/api/images/999").status_code == 404
+
+
+def test_dates_are_returned_in_utc(client: TestClient) -> None:
+    body = client.post("/api/images", json={"title": "x", "date_created": "2024-05-01T00:00:00Z"}).json()
+
+    assert body["date_created"] == "2024-05-01T00:00:00Z"
+    assert body["created_at"].endswith("Z")

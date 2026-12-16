@@ -1,5 +1,5 @@
 """Schematy danych wysyłanych i odbieranych przez API (walidacja Pydantic)."""
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -22,6 +22,14 @@ class ImageRead(BaseModel):
     source: ImageSource
     created_at: datetime
     updated_at: datetime
+
+    @field_validator("date_created", "created_at", "updated_at")
+    @classmethod
+    def assume_utc(cls, value: datetime | None) -> datetime | None:
+        """SQLite nie zapisuje strefy czasowej – wszystkie daty w bazie są w UTC."""
+        if value is not None and value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value
 
 
 class SearchResponse(BaseModel):

@@ -139,12 +139,23 @@ Dokumentacja API generuje się automatycznie: `http://localhost:8000/docs`.
 Opcjonalne opóźnienie między zdjęciami ustawia się w `backend/.env`: `STREAM_DELAY_MS` (domyślnie 0).
 
 ### 3.6 Frontend (widoki SPA)
-- **Strona główna / wyszukiwarka** – pole wyszukiwania + siatka kafelków wypełniana strumieniowo.
-- **Szczegóły zdjęcia** – podgląd, opis, przyciski Edytuj / Usuń.
-- **Formularz** – dodawanie i edycja zdjęcia.
-- **Moja kolekcja** – lista zdjęć z bazy z paginacją / „nieskończonym przewijaniem”.
 
-Lazy loading: `loading="lazy"` / `next/image` dla obrazków, `IntersectionObserver` do doładowywania kolejnych stron, `next/dynamic` dla formularza i podglądu.
+| Widok | Adres | Opis |
+|-------|-------|------|
+| Wyszukiwarka | `/?q=fraza` | pole wyszukiwania + siatka kafelków wypełniana strumieniowo; informacja, czy wyniki są z bazy, czy z NASA |
+| Kolekcja | `/kolekcja` | wszystkie zdjęcia z bazy, „nieskończone przewijanie”, filtr: Wszystkie / Z NASA / Moje |
+| Szczegóły zdjęcia | `/zdjecie/{id}` | duży podgląd (kliknięcie – pełny ekran), opis, przyciski Edytuj / Usuń (z potwierdzeniem) |
+| Dodawanie | `/dodaj` | formularz nowego zdjęcia |
+| Edycja | `/zdjecie/{id}/edytuj` | ten sam formularz z wypełnionymi danymi |
+
+**SPA** – przejścia między widokami przez `next/link` i `router.push` bez przeładowania strony; fraza wyszukiwania zapisywana w adresie (`?q=`) bez przeładowania, więc działa przycisk „Wstecz” i można wysłać link do wyników.
+
+**Strumieniowanie** – frontend czyta odpowiedź `/api/search/stream` (`fetch` + `ReadableStream`) linia po linii i dorysowuje kafelek z każdym kolejnym zdjęciem. Nowe wyszukiwanie przerywa poprzedni strumień.
+
+**Lazy loading**
+- obrazki: `loading="lazy"` + `decoding="async"` – każdy pobierany osobno, dopiero gdy zbliża się do ekranu, i płynnie pojawia się po załadowaniu (zwykły `<img>`, bo adresy zdjęć dodanych przez użytkownika mogą prowadzić do dowolnych serwerów),
+- kolekcja: `IntersectionObserver` doładowuje kolejne strony (po 24 zdjęcia) przed dojściem do końca listy,
+- kod: `next/dynamic` – formularz i podgląd pełnoekranowy pobierane dopiero, gdy są potrzebne.
 
 ## 4. Podział zadań (do Asany / Jiry)
 
